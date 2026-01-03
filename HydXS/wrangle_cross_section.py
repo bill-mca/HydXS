@@ -66,7 +66,6 @@ def wrangle_cross_section(
         pass  # to do
     elif input_type == "GIS":
         pass  # to do
-    print(xs.head())
     xs["POINT_Z"] = pd.to_numeric(xs[z_col], errors="coerce")
 
     xs["x_sec_id"] = xs[xs_id_col]

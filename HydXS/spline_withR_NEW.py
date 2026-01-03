@@ -220,8 +220,7 @@ def runAlg(depts, HydDept):
                 return list(out.rx(True, 1)), list(out.rx(True, 2)), spar[0], fitList
             else:
                 return [x[-1]], [y[-1]], spar[0], fitList
-    except Exception as e:
-        print(e)
+    except Exception:
         return [None], [None], spar[0], [None]
 
 

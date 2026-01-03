@@ -63,7 +63,7 @@ def preprocess_cross_section(
             if i == dR_first:
                 dataset2 = newdata
             else:
-                dataset2 = dataset2.append(newdata, ignore_index=True)
+                dataset2 = pd.concat([dataset2, newdata], ignore_index=True)
     return dataset2
 
 

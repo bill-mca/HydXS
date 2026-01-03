@@ -244,10 +244,8 @@ def mainFun(
                         if poly.bounds[1] == minY:
                             wetArea = poly
                             break
-                except Exception as e:
-                    import pdb
-
-                    pdb.set_trace()
+                except Exception:
+                    pass
                 wetPerimeter = wetArea.intersection(wetPerimeter)
                 wetWTLine = wetArea.intersection(wetWTLine)
         # end new HydXS code

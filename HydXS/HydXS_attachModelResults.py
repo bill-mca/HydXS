@@ -20,7 +20,6 @@ import pandas as pd
 
 def attach_HydXS(xs, results):
     for i in range(1, max(xs["x_sec_id"]) + 1):
-        print(i)
         subset = xs[xs["x_sec_id"] == i].reset_index()
 
         # initialise
@@ -55,7 +54,7 @@ def attach_HydXS(xs, results):
         if i == 1:
             output = subset
         else:
-            output = output.append(subset, ignore_index=True)
+            output = pd.concat([output, subset], ignore_index=True)
     return output
 
 

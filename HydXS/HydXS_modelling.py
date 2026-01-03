@@ -61,7 +61,6 @@ def HydXS_run(
     minV=0.1,
 ):
     for k in range(1, num_runs + 1):
-        print("run: ", k)
         # variable names
         run_name = "run_" + str(k)
         csv_name = output_path / ("HydXS_run" + str(k) + ".csv")
@@ -111,7 +110,6 @@ def HydXS_perXS(
 ):
     output = pd.DataFrame()
     for i in range(a, b + 1):
-        print(i)
         subset = full_dataset[
             (full_dataset["x_sec_id"] == i) & (full_dataset["inXS"] == True)
         ].reset_index()
@@ -125,10 +123,7 @@ def HydXS_perXS(
                     var1, var2, var3, var4, var5, fig, spar = HydXS(
                         dtemp, nVsteps=steps, minVdep=minV, create_plot=plot
                     )
-                except Exception as e:
-                    import pdb
-
-                    pdb.set_trace()
+                except Exception:
                     var1, var2, var3, var4, var5, fig, spar = (
                         None,
                         None,
