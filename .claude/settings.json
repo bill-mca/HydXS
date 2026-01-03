@@ -1,0 +1,12 @@
+{
+  "allowedTools": {
+    "local": [
+      "Bash",
+      "Write",
+      "Edit", 
+      "Read",
+      "ListDir",
+      "Search"
+    ]
+  }
+}
