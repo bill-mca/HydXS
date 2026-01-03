@@ -109,9 +109,33 @@ from shapely.geometry import Polygon
 from shapely.geometry import box
 from shapely.geometry import LineString
 import numpy as np
+import os
 
-# specific library name  -----------------------------------------------------------------------------------------------------
-from .spline_withR_NEW import runAlg as splineR
+# Spline implementation selection  -----------------------------------------------------------------------------------------------------
+# Try to use pure-Python implementation first (no R dependency)
+# Fall back to R implementation if:
+#   - USE_R_SPLINE environment variable is set to "1" or "true"
+#   - Python implementation import fails
+#   - Python implementation is explicitly disabled
+
+USE_R_SPLINE = os.environ.get('USE_R_SPLINE', '').lower() in ('1', 'true', 'yes')
+
+if USE_R_SPLINE:
+    print("Using R spline implementation (USE_R_SPLINE is set)")
+    from .spline_withR_NEW import runAlg as splineR
+else:
+    try:
+        from .spline_python import runAlg as splineR
+        print("Using pure-Python spline implementation (scipy)")
+    except ImportError as e:
+        print(f"Python spline import failed ({e}), falling back to R implementation")
+        try:
+            from .spline_withR_NEW import runAlg as splineR
+        except ImportError as e2:
+            raise ImportError(
+                f"Neither Python nor R spline implementation available. "
+                f"Python error: {e}, R error: {e2}"
+            )
 
 
 # underlying functions -------------------------------------------------------------------------------------------------------
