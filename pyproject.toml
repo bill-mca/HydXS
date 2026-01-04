@@ -3,9 +3,9 @@ requires = ["setuptools>=65.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "HydXS"
-version = "0.1a"
-description = "A tool for automatic detection of bankfull boundaries from river cross section data"
+name = "HydXS-minimal"
+version = "0.2.0"
+description = "Minimal implementation for bankfull boundary detection from river cross-sections"
 readme = "README.md"
 requires-python = ">=3.9"
 license = {text = "CC"}
@@ -14,23 +14,13 @@ authors = [
 ]
 dependencies = [
     "numpy>=1.21.0,<2.0.0",
-    "pandas>=1.3.0,<3.0.0",
-    "geopandas>=0.10.0,<1.0.0",
-    "shapely>=1.8.0,<3.0.0",
     "scipy>=1.7.0,<2.0.0",
+    "shapely>=1.8.0,<3.0.0",
     "matplotlib>=3.4.0,<4.0.0",
-    "typer>=0.4.0,<1.0.0",
 ]
-
-[project.optional-dependencies]
-r-spline = ["rpy2>=3.4.0,<4.0.0"]
-dev = ["pytest>=7.0.0", "pytest-cov>=3.0.0"]
 
 [project.urls]
 Homepage = "http://github.com/sailngarbwm/HydXS"
-
-[project.scripts]
-HydXS = "HydXS.cli_interface:app"
 
 [tool.setuptools.packages.find]
 where = ["."]

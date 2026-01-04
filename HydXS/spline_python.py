@@ -12,11 +12,6 @@ from scipy.optimize import brentq
 from typing import Tuple, List, Optional
 import warnings
 
-from .logging_config import get_logger
-from .exceptions import ConvergenceError
-
-logger = get_logger(__name__)
-
 
 def cv_smooth_spline(
     x: np.ndarray,
@@ -42,9 +37,9 @@ def cv_smooth_spline(
         Tuple of (fitted spline, optimal smoothing parameter)
 
     Raises:
-        ConvergenceError: If spline fitting fails
+        RuntimeError: If spline fitting fails
     """
-    logger.debug(f"CV spline fitting: {len(x)} points, {n_folds} folds, {n_grid} grid points")
+    # CV spline fitting: {len(x)} points, {n_folds} folds, {n_grid} grid points
 
     # Ensure arrays are properly sorted
     sort_idx = np.argsort(x)
@@ -90,7 +85,7 @@ def cv_smooth_spline(
                 fold_errors.append(mse)
 
             except Exception as e:
-                logger.debug(f"Spline fit failed for s={s:.4f}, fold {fold}: {e}")
+                pass  # debug
                 fold_errors.append(np.inf)
 
         cv_errors.append(np.mean(fold_errors))
@@ -110,7 +105,7 @@ def cv_smooth_spline(
     optimal_idx = valid_idx[0] if len(valid_idx) > 0 else min_idx
     optimal_s = s_values[optimal_idx]
 
-    logger.debug(f"Optimal smoothing parameter: s={optimal_s:.6f} (min error: {min_error:.6f})")
+    pass  # debug
 
     # Fit final spline with optimal parameter on full data
     try:
@@ -118,8 +113,8 @@ def cv_smooth_spline(
             warnings.simplefilter("ignore")
             final_spline = UnivariateSpline(x, y, s=optimal_s, k=3, ext=3)
     except Exception as e:
-        logger.error(f"Failed to fit final spline: {e}")
-        raise ConvergenceError(f"Spline fitting failed: {e}")
+        pass  # error
+        raise RuntimeError(f"Spline fitting failed: {e}")
 
     return final_spline, optimal_s
 
@@ -143,7 +138,7 @@ def find_local_maxima(
     Returns:
         List of (x, y) tuples for local maxima, sorted by x coordinate
     """
-    logger.debug(f"Finding local maxima in spline over {len(x)} points")
+    pass  # debug
 
     # Get derivatives
     derivative = spline.derivative(n=1)
@@ -169,16 +164,16 @@ def find_local_maxima(
                 if second_deriv_val < 0:
                     y_max = spline(x_max)
                     maxima.append((x_max, y_max))
-                    logger.debug(f"Found maximum at x={x_max:.4f}, y={y_max:.4f}")
+                    pass  # debug
                 else:
-                    logger.debug(f"Rejected extremum at x={x_max:.4f} (second deriv={second_deriv_val:.6f})")
+                    pass  # debug
 
             except (ValueError, RuntimeError) as e:
                 # Root finding failed - this can happen at boundaries
-                logger.debug(f"Root finding failed between x[{i}]={x[i]:.4f} and x[{i+1}]={x[i+1]:.4f}: {e}")
+                pass  # debug
                 continue
 
-    logger.info(f"Found {len(maxima)} local maxima")
+    pass  # info
 
     # Sort by x coordinate
     maxima.sort(key=lambda m: m[0])
@@ -207,7 +202,7 @@ def runAlg(depts: np.ndarray, HydDept: np.ndarray) -> Tuple[List, List, float, L
         - Returns ([None], [None], 0.0, [None]) on failure (matches R behavior)
         - If no maxima found, returns last point as maximum (matches R behavior)
     """
-    logger.debug("Python spline algorithm starting")
+    pass  # debug
 
     try:
         # Ensure numpy arrays
@@ -216,43 +211,43 @@ def runAlg(depts: np.ndarray, HydDept: np.ndarray) -> Tuple[List, List, float, L
 
         # Validate input
         if len(depts) != len(HydDept):
-            logger.error(f"Length mismatch: depts={len(depts)}, HydDept={len(HydDept)}")
+            pass  # error
             return [None], [None], 0.0, [None]
 
         if len(depts) < 4:
-            logger.error(f"Insufficient points: {len(depts)} (need at least 4 for cubic spline)")
+            pass  # error
             return [None], [None], 0.0, [None]
 
         # Check for NaN or inf
         if not (np.all(np.isfinite(depts)) and np.all(np.isfinite(HydDept))):
-            logger.error("Input contains NaN or inf values")
+            pass  # error
             return [None], [None], 0.0, [None]
 
         # Fit spline with cross-validation
-        logger.debug("Fitting spline with cross-validation")
+        pass  # debug
         spline, spar = cv_smooth_spline(depts, HydDept)
 
         # Get fitted values (in original order)
         fitted_values = spline(depts).tolist()
 
         # Find local maxima
-        logger.debug("Finding local maxima")
+        pass  # debug
         maxima = find_local_maxima(spline, depts)
 
         if len(maxima) > 0:
             x_maxima = [m[0] for m in maxima]
             y_maxima = [m[1] for m in maxima]
-            logger.info(f"Algorithm succeeded: {len(maxima)} maxima found, spar={spar:.6f}")
+            pass  # info
             return x_maxima, y_maxima, spar, fitted_values
         else:
             # No maxima found - return endpoint (matches R behavior)
-            logger.warning("No local maxima found, returning last point")
+            pass  # warning
             return [depts[-1]], [HydDept[-1]], spar, fitted_values
 
     except Exception as e:
         # Match R implementation error handling - return None values
-        logger.error(f"Python spline algorithm failed: {e}")
-        logger.exception("Full traceback:")
+        pass  # error
+        pass  # exception
         return [None], [None], 0.0, [None]
 
 

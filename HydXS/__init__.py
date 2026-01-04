@@ -1,5 +1,9 @@
-from .run_HydXS import run_hydxs
+"""
+Minimal HydXS - Bankfull detection for river cross-sections.
+"""
 
-import pkg_resources
+__version__ = "0.2.0-minimal"
 
-__version__ = pkg_resources.get_distribution("HydXS").version
+from .BankFullDetection_NEW import mainFun
+
+__all__ = ['mainFun']
