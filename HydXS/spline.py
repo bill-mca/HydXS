@@ -1,19 +1,19 @@
 """
-Pure-Python spline smoothing replacement for R implementation.
-Uses scipy for spline fitting and cross-validation.
+Pure-Python spline smoothing using scipy.
 
-This module provides a drop-in replacement for spline_withR_NEW.py,
-eliminating the R/rpy2 dependency while maintaining algorithm compatibility.
+Provides spline fitting with cross-validation for smoothing parameter selection.
+This module eliminates the R/rpy2 dependency while maintaining algorithm compatibility
+with the original DeRosa implementation.
 """
 
 import numpy as np
 from scipy.interpolate import UnivariateSpline
 from scipy.optimize import brentq
-from typing import Tuple, List, Optional
+from typing import Tuple, List
 import warnings
 
 
-def cv_smooth_spline(
+def cross_validate_spline(
     x: np.ndarray,
     y: np.ndarray,
     n_folds: int = 10,
@@ -23,24 +23,21 @@ def cv_smooth_spline(
     """
     Fit smoothing spline with cross-validation for parameter selection.
 
-    Implements similar logic to R's cv.smooth.spline with 1-SE rule.
-    This is the core replacement for the R smooth.spline functionality.
+    Implements logic similar to R's cv.smooth.spline with 1-SE rule.
 
     Args:
-        x: X coordinates (sorted)
+        x: X coordinates (will be sorted)
         y: Y coordinates
         n_folds: Number of CV folds (default: 10, matching R implementation)
         n_grid: Number of smoothing parameters to try
         s_range: Range of smoothing parameters (min, max) to search
 
     Returns:
-        Tuple of (fitted spline, optimal smoothing parameter)
+        Tuple of (fitted_spline, optimal_smoothing_parameter)
 
     Raises:
         RuntimeError: If spline fitting fails
     """
-    # CV spline fitting: {len(x)} points, {n_folds} folds, {n_grid} grid points
-
     # Ensure arrays are properly sorted
     sort_idx = np.argsort(x)
     x = x[sort_idx]
@@ -84,8 +81,7 @@ def cv_smooth_spline(
                 mse = np.mean((y[val_idx] - predictions) ** 2)
                 fold_errors.append(mse)
 
-            except Exception as e:
-                pass  # debug
+            except Exception:
                 fold_errors.append(np.inf)
 
         cv_errors.append(np.mean(fold_errors))
@@ -105,15 +101,12 @@ def cv_smooth_spline(
     optimal_idx = valid_idx[0] if len(valid_idx) > 0 else min_idx
     optimal_s = s_values[optimal_idx]
 
-    pass  # debug
-
     # Fit final spline with optimal parameter on full data
     try:
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
             final_spline = UnivariateSpline(x, y, s=optimal_s, k=3, ext=3)
     except Exception as e:
-        pass  # error
         raise RuntimeError(f"Spline fitting failed: {e}")
 
     return final_spline, optimal_s
@@ -127,8 +120,8 @@ def find_local_maxima(
     """
     Find local maxima of fitted spline.
 
-    Uses derivative zero-crossing method similar to R's Newton-Raphson approach
-    but with scipy's more robust Brent's method.
+    Uses derivative zero-crossing method with Brent's method for root finding.
+    More robust than Newton-Raphson approach.
 
     Args:
         spline: Fitted univariate spline
@@ -138,8 +131,6 @@ def find_local_maxima(
     Returns:
         List of (x, y) tuples for local maxima, sorted by x coordinate
     """
-    pass  # debug
-
     # Get derivatives
     derivative = spline.derivative(n=1)
     second_derivative = spline.derivative(n=2)
@@ -164,16 +155,10 @@ def find_local_maxima(
                 if second_deriv_val < 0:
                     y_max = spline(x_max)
                     maxima.append((x_max, y_max))
-                    pass  # debug
-                else:
-                    pass  # debug
 
-            except (ValueError, RuntimeError) as e:
-                # Root finding failed - this can happen at boundaries
-                pass  # debug
+            except (ValueError, RuntimeError):
+                # Root finding failed - can happen at boundaries
                 continue
-
-    pass  # info
 
     # Sort by x coordinate
     maxima.sort(key=lambda m: m[0])
@@ -181,15 +166,16 @@ def find_local_maxima(
     return maxima
 
 
-def runAlg(depts: np.ndarray, HydDept: np.ndarray) -> Tuple[List, List, float, List]:
+def fit_spline(depths: np.ndarray, hydraulic_depths: np.ndarray) -> Tuple[List, List, float, List]:
     """
-    Main algorithm matching R implementation interface.
+    Fit spline to hydraulic depth data and find local maxima.
 
-    This is a drop-in replacement for spline_withR_NEW.runAlg()
+    This is the main algorithm interface, providing a drop-in replacement
+    for the R-based spline_withR_NEW.runAlg() function.
 
     Args:
-        depts: Depth values (x coordinates)
-        HydDept: Hydraulic depth values (y coordinates)
+        depths: Depth values (x coordinates)
+        hydraulic_depths: Hydraulic depth values (y coordinates)
 
     Returns:
         Tuple of (x_maxima, y_maxima, smoothing_param, fitted_values)
@@ -199,88 +185,78 @@ def runAlg(depts: np.ndarray, HydDept: np.ndarray) -> Tuple[List, List, float, L
         - fitted_values: List of fitted y values for all input x values
 
     Notes:
-        - Returns ([None], [None], 0.0, [None]) on failure (matches R behavior)
-        - If no maxima found, returns last point as maximum (matches R behavior)
+        - Returns ([None], [None], 0.0, [None]) on failure
+        - If no maxima found, returns last point as maximum
     """
-    pass  # debug
-
     try:
         # Ensure numpy arrays
-        depts = np.asarray(depts, dtype=float)
-        HydDept = np.asarray(HydDept, dtype=float)
+        depths = np.asarray(depths, dtype=float)
+        hydraulic_depths = np.asarray(hydraulic_depths, dtype=float)
 
         # Validate input
-        if len(depts) != len(HydDept):
-            pass  # error
+        if len(depths) != len(hydraulic_depths):
             return [None], [None], 0.0, [None]
 
-        if len(depts) < 4:
-            pass  # error
+        if len(depths) < 4:
             return [None], [None], 0.0, [None]
 
         # Check for NaN or inf
-        if not (np.all(np.isfinite(depts)) and np.all(np.isfinite(HydDept))):
-            pass  # error
+        if not (np.all(np.isfinite(depths)) and np.all(np.isfinite(hydraulic_depths))):
             return [None], [None], 0.0, [None]
 
         # Fit spline with cross-validation
-        pass  # debug
-        spline, spar = cv_smooth_spline(depts, HydDept)
+        spline, smoothing_param = cross_validate_spline(depths, hydraulic_depths)
 
         # Get fitted values (in original order)
-        fitted_values = spline(depts).tolist()
+        fitted_values = spline(depths).tolist()
 
         # Find local maxima
-        pass  # debug
-        maxima = find_local_maxima(spline, depts)
+        maxima = find_local_maxima(spline, depths)
 
         if len(maxima) > 0:
             x_maxima = [m[0] for m in maxima]
             y_maxima = [m[1] for m in maxima]
-            pass  # info
-            return x_maxima, y_maxima, spar, fitted_values
+            return x_maxima, y_maxima, smoothing_param, fitted_values
         else:
             # No maxima found - return endpoint (matches R behavior)
-            pass  # warning
-            return [depts[-1]], [HydDept[-1]], spar, fitted_values
+            return [depths[-1]], [hydraulic_depths[-1]], smoothing_param, fitted_values
 
-    except Exception as e:
+    except Exception:
         # Match R implementation error handling - return None values
-        pass  # error
-        pass  # exception
         return [None], [None], 0.0, [None]
 
 
-def runAlg_with_diagnostics(
-    depts: np.ndarray,
-    HydDept: np.ndarray
+def fit_spline_with_diagnostics(
+    depths: np.ndarray,
+    hydraulic_depths: np.ndarray
 ) -> Tuple[List, List, float, List, dict]:
     """
-    Extended version of runAlg that returns diagnostic information.
+    Extended version of fit_spline that returns diagnostic information.
 
     Useful for testing and validation against R implementation.
 
     Args:
-        depts: Depth values (x coordinates)
-        HydDept: Hydraulic depth values (y coordinates)
+        depths: Depth values (x coordinates)
+        hydraulic_depths: Hydraulic depth values (y coordinates)
 
     Returns:
         Tuple of (x_maxima, y_maxima, smoothing_param, fitted_values, diagnostics)
         where diagnostics is a dict containing:
-        - cv_errors: Cross-validation errors for each smoothing parameter
-        - s_values: Smoothing parameters tested
-        - n_folds: Number of folds used
+        - method: Spline method used
+        - cv_method: Cross-validation method
+        - optimization: Optimization method for finding maxima
+        - n_points: Number of input points
         - n_maxima: Number of maxima found
     """
     # Run normal algorithm
-    result = runAlg(depts, HydDept)
+    result = fit_spline(depths, hydraulic_depths)
 
     # Add diagnostic info
     diagnostics = {
         'method': 'scipy.UnivariateSpline',
         'cv_method': '10-fold cross-validation with 1-SE rule',
         'optimization': 'Brent method for root finding',
-        'n_points': len(depts),
+        'n_points': len(depths),
         'n_maxima': len(result[0]) if result[0] != [None] else 0
     }
 

@@ -60,16 +60,16 @@ X,Y
 For custom analysis, import the core algorithm:
 
 ```python
-from HydXS import mainFun
+from HydXS import detect_bankfull
 
 # Your cross-section points as (x, y) tuples
 points = [(0.0, 53.5), (1.4, 53.6), (2.8, 53.6), ...]
 
-# Detect bankfull
-left_dist, right_dist, _, bankfull_elev, n_channels, _, spar = mainFun(
-    pointList=points,
-    nVsteps=200,        # Vertical steps for hydraulic depth
-    minVdep=0.2,        # Minimum depth threshold (m)
+# Detect bankfull boundaries
+left_dist, right_dist, _, bankfull_elev, n_channels, _, spar = detect_bankfull(
+    points=points,
+    n_steps=200,         # Vertical steps for hydraulic depth
+    min_depth=0.2,       # Minimum depth threshold (m)
     allow_multichannel=False,
     create_plot=False
 )
@@ -80,18 +80,17 @@ print(f"Channels detected: {n_channels}")
 
 ## Algorithm Parameters
 
-- **nVsteps** (default: 200): Number of vertical steps to test for hydraulic depth
-- **minVdep** (default: 0.2): Minimum hydraulic depth in meters
+- **n_steps** (default: 200): Number of vertical steps to test for hydraulic depth
+- **min_depth** (default: 0.2): Minimum hydraulic depth in meters
 - **allow_multichannel** (default: False): Whether to allow multi-channel detection
-- **maxrun** (default: 3): Maximum attempts if boundary detection hits edges
 
 ## Project Structure
 
 ```
 HydXS/
   HydXS/                          # Core package
-    BankFullDetection_NEW.py      # Main bankfull algorithm
-    spline_python.py              # Scipy spline interpolation
+    detection.py                  # Main bankfull detection algorithm
+    spline.py                     # Scipy spline interpolation
     __init__.py                   # Package interface
   process_cross_sections.py       # Simple script interface
   pyproject.toml                  # Package configuration
@@ -108,8 +107,8 @@ This minimal version is designed for research and experimentation. The codebase 
 - Enable rapid prototyping and testing
 
 Key files for algorithm development:
-- `HydXS/BankFullDetection_NEW.py` - Core detection logic
-- `HydXS/spline_python.py` - Spline smoothing with cross-validation
+- `HydXS/detection.py` - Core detection logic
+- `HydXS/spline.py` - Spline smoothing with cross-validation
 
 ## Dependencies
 

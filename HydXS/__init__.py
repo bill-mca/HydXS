@@ -4,6 +4,6 @@ Minimal HydXS - Bankfull detection for river cross-sections.
 
 __version__ = "0.2.0-minimal"
 
-from .BankFullDetection_NEW import mainFun
+from .detection import detect_bankfull
 
-__all__ = ['mainFun']
+__all__ = ['detect_bankfull']

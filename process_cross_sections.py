@@ -16,7 +16,7 @@ import csv
 from pathlib import Path
 import numpy as np
 import matplotlib.pyplot as plt
-from HydXS import mainFun
+from HydXS import detect_bankfull
 
 
 def process_and_visualize(csv_file, output_dir):
@@ -42,10 +42,10 @@ def process_and_visualize(csv_file, output_dir):
 
     try:
         # Detect bankfull boundaries
-        left_dist, right_dist, _, bankfull_elev, n_channels, _, spar = mainFun(
-            pointList=points,
-            nVsteps=200,
-            minVdep=0.2,
+        left_dist, right_dist, _, bankfull_elev, n_channels, _, spar = detect_bankfull(
+            points=points,
+            n_steps=200,
+            min_depth=0.2,
             allow_multichannel=False,
             create_plot=False
         )
