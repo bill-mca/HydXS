@@ -166,3 +166,8 @@ data
 
 # test output data if the delete fails
 test_data/test_model_outs/*
+
+# Visualisations
+visualizations/
+visualizations/*
+
