@@ -10,7 +10,7 @@ readme = "README.md"
 requires-python = ">=3.9"
 license = {text = "CC"}
 authors = [
-    {name = "kathryn russell", email = "kathryn.russel@unimelb.edu.au"}
+    {name = "Bill McAlister", email = "william.mcalister@anu.edu.au"}
 ]
 dependencies = [
     "numpy>=1.21.0,<2.0.0",
